@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Checklist Preoperatorio — Antes de bajar a pabellón</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEMING (Modo Claro / Modo Oscuro Clínico)
+       ========================================================================== */
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f8fafc;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --brand-primary: #0d9488;      /* Clinical Teal */
+      --brand-primary-hover: #0f766e;
+      --brand-soft: #ccfbf1;
+      --brand-soft-text: #115e59;
+
+      --success: #10b981;
+      --success-soft: #d1fae5;
+      --success-text: #065f46;
+
+      --critical-bg: #fef2f2;
+      --critical-text: #b91c1c;
+      --critical-border: #fecaca;
+
+      --na-bg: #f1f5f9;
+      --na-text: #475569;
+      --na-active-bg: #e2e8f0;
+      --na-active-text: #0f172a;
+
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.16);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #0b1120;
+      --bg-surface: #111827;
+      --bg-surface-alt: #1e293b;
+      --bg-header: rgba(17, 24, 39, 0.94);
+      --border-color: #1f2937;
+      --border-strong: #334155;
+
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --brand-primary: #14b8a6;
+      --brand-primary-hover: #2dd4bf;
+      --brand-soft: rgba(20, 184, 166, 0.16);
+      --brand-soft-text: #5eead4;
+
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --success-text: #6ee7b7;
+
+      --critical-bg: rgba(220, 38, 38, 0.15);
+      --critical-text: #fca5a5;
+      --critical-border: rgba(248, 113, 113, 0.35);
+
+      --na-bg: #1e293b;
+      --na-text: #94a3b8;
+      --na-active-bg: #334155;
+      --na-active-text: #f8fafc;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ==========================================================================
+       RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.45;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    body {
+      min-height: 100vh;
+      padding-bottom: 3rem;
+      overflow-x: hidden;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    /* ==========================================================================
+       STICKY COMPACT HEADER
+       ========================================================================== */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-header);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      padding: 10px 0 12px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--brand-primary), #0284c7);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.3);
+    }
+
+    .brand-titles {
+      min-width: 0;
+    }
+
+    .brand-titles h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-titles p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--bg-surface-alt);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.btn-square {
+      width: 36px;
+      padding: 0;
+    }
+
+    .icon-btn.btn-danger-subtle:hover {
+      color: var(--danger);
+      border-color: var(--critical-border);
+      background-color: var(--critical-bg);
+    }
+
+    .btn-label-desktop {
+      display: none;
+    }
+
+    @media (min-width: 520px) {
+      .btn-label-desktop {
+        display: inline;
+      }
+    }
+
+    /* Patient Quick Inputs */
+    .patient-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.3fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 420px) {
+      .patient-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+      .patient-bar .input-surgery {
+        grid-column: span 2;
+      }
+    }
+
+    .quick-input {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface-alt);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .quick-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .quick-input:focus {
+      outline: none;
+      border-color: var(--brand-primary);
+      background-color: var(--bg-surface);
+      box-shadow: 0 0 0 3px var(--brand-soft);
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .progress-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background-color: var(--success-soft);
+      color: var(--success-text);
+      font-size: 0.74rem;
+      font-weight: 700;
+      animation: popIn 0.25s ease;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--radius-full);
+      background-color: var(--border-color);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-full);
+      background: linear-gradient(90deg, var(--brand-primary), #0ea5e9);
+      transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s ease;
+    }
+
+    .progress-fill.is-complete {
+      background: linear-gradient(90deg, #10b981, #059669);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ==========================================================================
+       FILTER BAR (Categories + Solo Pendientes)
+       ========================================================================== */
+    .filters-section {
+      padding: 12px 0 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .category-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .category-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .pill-btn.active {
+      background-color: var(--brand-primary);
+      border-color: var(--brand-primary);
+      color: #ffffff;
+    }
+
+    .pill-count {
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-surface-alt);
+      color: var(--text-muted);
+    }
+
+    .pill-btn.active .pill-count {
+      background-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .pending-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .critical-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .toggle-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+
+    .toggle-switch input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 38px;
+      height: 22px;
+      border-radius: var(--radius-full);
+      background-color: var(--border-strong);
+      transition: background-color 0.2s ease;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-switch input:checked + .switch-track {
+      background-color: var(--brand-primary);
+    }
+
+    .toggle-switch input:checked + .switch-track::after {
+      transform: translateX(16px);
+    }
+
+    /* ==========================================================================
+       CHECKLIST CARDS & ITEMS
+       ========================================================================== */
+    .checklist-main {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 4px;
+    }
+
+    .category-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background-color: var(--bg-surface-alt);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .category-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--brand-primary);
+    }
+
+    .category-progress {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .item-list {
+      list-style: none;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.2s ease;
+      user-select: none;
+    }
+
+    .check-item:last-child {
+      border-bottom: none;
+    }
+
+    .check-item:hover {
+      background-color: var(--bg-surface-alt);
+    }
+
+    /* Custom Checkbox */
+    .checkbox-box {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+      transition: all 0.18s ease;
+      color: #ffffff;
+    }
+
+    .check-item.is-checked .checkbox-box {
+      background-color: var(--brand-primary);
+      border-color: var(--brand-primary);
+    }
+
+    .check-item.is-na .checkbox-box {
+      background-color: var(--na-active-bg);
+      border-color: var(--border-strong);
+      color: var(--text-muted);
+    }
+
+    .checkbox-box svg {
+      opacity: 0;
+      transform: scale(0.6);
+      transition: all 0.18s ease;
+    }
+
+    .check-item.is-checked .checkbox-box svg,
+    .check-item.is-na .checkbox-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Item Content */
+    .item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .item-label {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: color 0.2s ease;
+    }
+
+    .item-subline {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      transition: color 0.2s ease;
+    }
+
+    /* Completed / Dimmed State */
+    .check-item.is-checked .item-label,
+    .check-item.is-na .item-label {
+      color: var(--text-muted);
+      text-decoration: line-through;
+      text-decoration-color: var(--border-strong);
+    }
+
+    .check-item.is-checked .item-subline,
+    .check-item.is-na .item-subline {
+      opacity: 0.65;
+    }
+
+    /* Badges & N/A Button */
+    .badge-critical {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      background-color: var(--critical-bg);
+      color: var(--critical-text);
+      border: 1px solid var(--critical-border);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .na-btn {
+      flex-shrink: 0;
+      align-self: center;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--na-bg);
+      color: var(--na-text);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .na-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .check-item.is-na .na-btn {
+      background-color: var(--brand-soft);
+      border-color: var(--brand-primary);
+      color: var(--brand-soft-text);
+    }
+
+    /* Empty State (when filtering only pending and all done) */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      background-color: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-secondary);
+    }
+
+    .empty-state h3 {
+      font-size: 1rem;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+
+    .empty-state p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       MODAL (Confirmación de Reinicio)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 380px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(10px) scale(0.97);
+      transition: transform 0.2s ease;
+    }
+
+    .modal-backdrop.open .modal-box {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-box h2 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .modal-box p {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-modal {
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-cancel {
+      background-color: var(--bg-surface-alt);
+      border-color: var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    .btn-cancel:hover {
+      background-color: var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .btn-confirm-reset {
+      background-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-confirm-reset:hover {
+      background-color: var(--danger-hover);
+    }
+
+    /* ==========================================================================
+       TOAST NOTIFICATION
+       ========================================================================== */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 110;
+      background-color: var(--text-primary);
+      color: var(--bg-surface);
+      padding: 10px 18px;
+      border-radius: var(--radius-full);
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CABECERA FIJA COMPACTA -->
+  <header class="sticky-header">
+    <div class="container">
+      <div class="header-top">
+        <div class="brand-group">
+          <div class="brand-icon" aria-hidden="true">
+            <!-- Icono clínico de checklist -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4"></path>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+          </div>
+          <div class="brand-titles">
+            <h1>Checklist Preoperatorio</h1>
+            <p>Antes de bajar a pabellón</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="btnCopy" class="icon-btn" title="Copiar resumen al portapapeles">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span class="btn-label-desktop">Copiar</span>
+          </button>
+
+          <button type="button" id="btnReset" class="icon-btn btn-danger-subtle" title="Reiniciar checklist">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span class="btn-label-desktop">Reiniciar</span>
+          </button>
+
+          <button type="button" id="btnTheme" class="icon-btn btn-square" title="Cambiar modo claro/oscuro" aria-label="Cambiar modo claro/oscuro">
+            <!-- Sol / Luna dinámico vía JS -->
+            <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Campos rápidos del paciente -->
+      <div class="patient-bar">
+        <input type="text" id="inputBed" class="quick-input" placeholder="Cama / Sala (ej. Cama 14)" autocomplete="off" />
+        <input type="text" id="inputInitials" class="quick-input" placeholder="Iniciales (ej. M.R.C.)" autocomplete="off" />
+        <input type="text" id="inputSurgery" class="quick-input input-surgery" placeholder="Cirugía / Hora (opcional)" autocomplete="off" />
+      </div>
+
+      <!-- Barra de progreso -->
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="progressText">0 / 18 completados — 0%</span>
+          <span id="readyBadge" class="progress-status-badge" style="display: none;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            ¡Paciente listo para pabellón!
+          </span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- FILTROS Y CONTENIDO PRINCIPAL -->
+  <div class="container">
+    <section class="filters-section" aria-label="Filtros de categorías">
+      <div class="category-pills" id="categoryPills">
+        <!-- Generado dinámicamente -->
+      </div>
+
+      <div class="pending-toggle-row">
+        <span class="critical-hint">
+          <span class="badge-critical">Crítico</span> Causa frecuente de suspensión
+        </span>
+
+        <label class="toggle-switch">
+          <input type="checkbox" id="togglePending" />
+          <span class="switch-track"></span>
+          <span>Solo pendientes</span>
+        </label>
+      </div>
+    </section>
+
+    <main class="checklist-main" id="checklistContainer">
+      <!-- Tarjetas generadas dinámicamente -->
+    </main>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN PARA REINICIAR -->
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-box">
+      <h2 id="resetModalTitle">¿Reiniciar checklist?</h2>
+      <p>Se desmarcarán todas las casillas y se borrarán los datos de cama, iniciales y cirugía para comenzar con un nuevo paciente.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal btn-cancel" id="btnCancelReset">Cancelar</button>
+        <button type="button" class="btn-modal btn-confirm-reset" id="btnConfirmReset">Sí, reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST DE FEEDBACK -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         DATOS DEL CHECKLIST (4 Categorías, 18 Ítems exactos)
+         ======================================================================== */
+      const CATEGORIES = [
+        "Documentación y Legal",
+        "Ayuno y Medicación",
+        "Exámenes y Sangre",
+        "Preparación Física y Accesos"
+      ];
+
+      const CHECKLIST_ITEMS = [
+        // Categoría 1: Documentación y Legal
+        {
+          id: 1,
+          category: "Documentación y Legal",
+          label: "Consentimiento informado quirúrgico firmado",
+          subline: "Firmado por el paciente (o representante) y el médico",
+          critical: true,
+          allowNA: false
+        },
+        {
+          id: 2,
+          category: "Documentación y Legal",
+          label: "Consentimiento anestésico firmado",
+          subline: "Verificar evaluación preanestésica en ficha",
+          critical: false,
+          allowNA: false
+        },
+        {
+          id: 3,
+          category: "Documentación y Legal",
+          label: "Brazalete de identificación correcto",
+          subline: "Nombre completo y RUT legibles",
+          critical: false,
+          allowNA: false
+        },
+        {
+          id: 4,
+          category: "Documentación y Legal",
+          label: "Marcaje del sitio quirúrgico (si aplica)",
+          subline: "Obligatorio en cirugías con lateralidad (hernias, extremidades)",
+          critical: false,
+          allowNA: true
+        },
+        {
+          id: 5,
+          category: "Documentación y Legal",
+          label: "Ficha clínica e imágenes disponibles",
+          subline: "Confirmar que eco/TC estén cargadas en el sistema",
+          critical: false,
+          allowNA: false
+        },
+
+        // Categoría 2: Ayuno y Medicación
+        {
+          id: 6,
+          category: "Ayuno y Medicación",
+          label: "Ayuno (régimen cero) cumplido",
+          subline: "2 h líquidos claros, 6 h comida liviana, 8 h comida pesada",
+          critical: true,
+          allowNA: false
+        },
+        {
+          id: 7,
+          category: "Ayuno y Medicación",
+          label: "Alergias verificadas y consignadas",
+          subline: "Antibióticos, látex y medio de contraste",
+          critical: false,
+          allowNA: false
+        },
+        {
+          id: 8,
+          category: "Ayuno y Medicación",
+          label: "Anticoagulantes y antiagregantes revisados",
+          subline: "Confirmar suspensión oportuna o plan de reversión",
+          critical: true,
+          allowNA: false
+        },
+        {
+          id: 9,
+          category: "Ayuno y Medicación",
+          label: "Manejo de diabetes y fármacos crónicos",
+          subline: "Hipoglicemiantes orales suspendidos; HGT reciente si es DM",
+          critical: false,
+          allowNA: true
+        },
+        {
+          id: 10,
+          category: "Ayuno y Medicación",
+          label: "Profilaxis antibiótica indicada",
+          subline: "Para administrar 30–60 min antes de la incisión",
+          critical: false,
+          allowNA: false
+        },
+
+        // Categoría 3: Exámenes y Sangre
+        {
+          id: 11,
+          category: "Exámenes y Sangre",
+          label: "Exámenes de laboratorio vigentes",
+          subline: "Hemograma, coagulación (TP/INR, TTPK), crea y ELP según caso",
+          critical: false,
+          allowNA: false
+        },
+        {
+          id: 12,
+          category: "Exámenes y Sangre",
+          label: "ECG y/o Rx de tórax (si corresponde)",
+          subline: "Pacientes mayores de 40–50 años o con comorbilidad cardiopulmonar",
+          critical: false,
+          allowNA: true
+        },
+        {
+          id: 13,
+          category: "Exámenes y Sangre",
+          label: "Test de embarazo (β-hCG) si aplica",
+          subline: "Mujeres en edad fértil según protocolo del servicio",
+          critical: false,
+          allowNA: true
+        },
+        {
+          id: 14,
+          category: "Exámenes y Sangre",
+          label: "Grupo y Rh / Reserva de hemoderivados",
+          subline: "Confirmar reserva en Banco de Sangre si hay riesgo de sangrado",
+          critical: false,
+          allowNA: true
+        },
+
+        // Categoría 4: Preparación Física y Accesos
+        {
+          id: 15,
+          category: "Preparación Física y Accesos",
+          label: "Vía venosa periférica (VVP) permeable",
+          subline: "Idealmente calibre 18G o 20G, bien fijada",
+          critical: false,
+          allowNA: false
+        },
+        {
+          id: 16,
+          category: "Preparación Física y Accesos",
+          label: "Retiro de objetos metálicos y prótesis",
+          subline: "Prótesis dentales, joyas, piercings, lentes, audífonos y esmalte",
+          critical: false,
+          allowNA: false
+        },
+        {
+          id: 17,
+          category: "Preparación Física y Accesos",
+          label: "Bata de pabellón y medias ATE",
+          subline: "Sin ropa interior; medias antitrombóticas si están indicadas",
+          critical: false,
+          allowNA: false
+        },
+        {
+          id: 18,
+          category: "Preparación Física y Accesos",
+          label: "Preparación especial (si fue indicada)",
+          subline: "Ej. recorte de vello con clipper (nunca rasurar), SNG o Foley",
+          critical: false,
+          allowNA: true
+        }
+      ];
+
+      /* ========================================================================
+         ESTADO Y PERSISTENCIA (localStorage)
+         ======================================================================== */
+      const STORAGE_KEY = "checklist_preop_cirugia_v1";
+
+      let state = {
+        bed: "",
+        initials: "",
+        surgery: "",
+        // statuses[id] = "checked" | "na" | undefined
+        statuses: {},
+        activeCategory: "Todas",
+        onlyPending: false,
+        theme: null
+      };
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            state = {
+              ...state,
+              ...parsed,
+              statuses: parsed.statuses || {}
+            };
+          }
+        } catch (err) {
+          console.warn("No se pudo leer localStorage:", err);
+        }
+
+        // Detectar tema del sistema si no hay preferencia guardada
+        if (!state.theme) {
+          const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          state.theme = prefersDark ? "dark" : "light";
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn("No se pudo guardar en localStorage:", err);
+        }
+      }
+
+      /* ========================================================================
+         REFERENCIAS DOM
+         ======================================================================== */
+      const inputBed = document.getElementById("inputBed");
+      const inputInitials = document.getElementById("inputInitials");
+      const inputSurgery = document.getElementById("inputSurgery");
+      const progressText = document.getElementById("progressText");
+      const progressFill = document.getElementById("progressFill");
+      const progressTrack = document.getElementById("progressTrack");
+      const readyBadge = document.getElementById("readyBadge");
+      const categoryPills = document.getElementById("categoryPills");
+      const togglePending = document.getElementById("togglePending");
+      const checklistContainer = document.getElementById("checklistContainer");
+
+      const btnCopy = document.getElementById("btnCopy");
+      const btnReset = document.getElementById("btnReset");
+      const btnTheme = document.getElementById("btnTheme");
+      const themeIcon = document.getElementById("themeIcon");
+
+      const resetModal = document.getElementById("resetModal");
+      const btnCancelReset = document.getElementById("btnCancelReset");
+      const btnConfirmReset = document.getElementById("btnConfirmReset");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+
+      /* ========================================================================
+         UTILIDADES UI (Tema, Toast, Copiar)
+         ======================================================================== */
+      function applyTheme() {
+        document.documentElement.setAttribute("data-theme", state.theme);
+        if (state.theme === "dark") {
+          // Icono Sol (para cambiar a claro)
+          themeIcon.innerHTML =
+            '<circle cx="12" cy="12" r="5"></circle>' +
+            '<line x1="12" y1="1" x2="12" y2="3"></line>' +
+            '<line x1="12" y1="21" x2="12" y2="23"></line>' +
+            '<line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>' +
+            '<line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>' +
+            '<line x1="1" y1="12" x2="3" y2="12"></line>' +
+            '<line x1="21" y1="12" x2="23" y2="12"></line>' +
+            '<line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>' +
+            '<line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+        } else {
+          // Icono Luna (para cambiar a oscuro)
+          themeIcon.innerHTML =
+            '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+        }
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2400);
+      }
+
+      function copySummaryToClipboard() {
+        const total = CHECKLIST_ITEMS.length;
+        const completed = CHECKLIST_ITEMS.filter(item => !!state.statuses[item.id]).length;
+        const pendingItems = CHECKLIST_ITEMS.filter(item => !state.statuses[item.id]);
+
+        const bed = state.bed.trim() || "Sin especificar";
+        const initials = state.initials.trim() || "Sin especificar";
+        const surgery = state.surgery.trim();
+
+        let lines = [];
+        lines.push("CHECKLIST PREOPERATORIO");
+        lines.push(`Paciente: ${initials} | Cama/Sala: ${bed}`);
+        if (surgery) lines.push(`Cirugía/Hora: ${surgery}`);
+        lines.push(`Progreso: ${completed}/${total} (${Math.round((completed / total) * 100)}%)`);
+
+        if (pendingItems.length === 0) {
+          lines.push("Estado: ✅ PACIENTE LISTO PARA PABELLÓN");
+        } else {
+          lines.push(`Pendientes (${pendingItems.length}):`);
+          pendingItems.forEach(item => {
+            const crit = item.critical ? " [CRÍTICO]" : "";
+            lines.push(`- ${item.label}${crit}`);
+          });
+        }
+
+        const text = lines.join("\n");
+
+        // Método compatible con iFrames y navegadores móviles
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, 99999);
+
+        let copied = false;
+        try {
+          copied = document.execCommand("copy");
+        } catch (err) {
+          copied = false;
+        }
+        document.body.removeChild(textarea);
+
+        if (copied) {
+          showToast("Resumen copiado al portapapeles");
+        } else {
+          showToast("No se pudo copiar automáticamente");
+        }
+      }
+
+      /* ========================================================================
+         RENDERIZADO
+         ======================================================================== */
+      function updateProgress() {
+        const total = CHECKLIST_ITEMS.length;
+        const completed = CHECKLIST_ITEMS.filter(item => !!state.statuses[item.id]).length;
+        const percent = Math.round((completed / total) * 100);
+
+        progressText.textContent = `${completed} / ${total} completados — ${percent}%`;
+        progressFill.style.width = `${percent}%`;
+        progressTrack.setAttribute("aria-valuenow", String(percent));
+
+        if (completed === total) {
+          progressFill.classList.add("is-complete");
+          readyBadge.style.display = "inline-flex";
+        } else {
+          progressFill.classList.remove("is-complete");
+          readyBadge.style.display = "none";
+        }
+      }
+
+      function renderCategoryPills() {
+        const allCategories = ["Todas", ...CATEGORIES];
+        categoryPills.innerHTML = "";
+
+        allCategories.forEach(cat => {
+          const itemsInCat = cat === "Todas"
+            ? CHECKLIST_ITEMS
+            : CHECKLIST_ITEMS.filter(i => i.category === cat);
+          const doneInCat = itemsInCat.filter(i => !!state.statuses[i.id]).length;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pill-btn" + (state.activeCategory === cat ? " active" : "");
+          btn.innerHTML = `<span>${cat}</span><span class="pill-count">${doneInCat}/${itemsInCat.length}</span>`;
+
+          btn.addEventListener("click", () => {
+            state.activeCategory = cat;
+            saveState();
+            renderCategoryPills();
+            renderChecklist();
+          });
+
+          categoryPills.appendChild(btn);
+        });
+      }
+
+      function renderChecklist() {
+        checklistContainer.innerHTML = "";
+
+        const categoriesToShow = state.activeCategory === "Todas"
+          ? CATEGORIES
+          : [state.activeCategory];
+
+        let totalRenderedItems = 0;
+
+        categoriesToShow.forEach(cat => {
+          const allCatItems = CHECKLIST_ITEMS.filter(i => i.category === cat);
+          const doneCatItems = allCatItems.filter(i => !!state.statuses[i.id]).length;
+
+          const visibleItems = state.onlyPending
+            ? allCatItems.filter(i => !state.statuses[i.id])
+            : allCatItems;
+
+          if (visibleItems.length === 0) return;
+
+          totalRenderedItems += visibleItems.length;
+
+          const card = document.createElement("section");
+          card.className = "category-card";
+
+          const header = document.createElement("div");
+          header.className = "category-header";
+          header.innerHTML = `
+            <h2 class="category-title">${cat}</h2>
+            <span class="category-progress">${doneCatItems} / ${allCatItems.length}</span>
+          `;
+          card.appendChild(header);
+
+          const ul = document.createElement("ul");
+          ul.className = "item-list";
+
+          visibleItems.forEach(item => {
+            const status = state.statuses[item.id]; // "checked" | "na" | undefined
+            const li = document.createElement("li");
+            li.className = "check-item" +
+              (status === "checked" ? " is-checked" : "") +
+              (status === "na" ? " is-na" : "");
+
+            // Icono dentro de la casilla (Check o guión si es N/A)
+            const boxIcon = status === "na"
+              ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>'
+              : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+            const criticalBadge = item.critical
+              ? '<span class="badge-critical">Crítico</span>'
+              : "";
+
+            li.innerHTML = `
+              <div class="checkbox-box" aria-hidden="true">${boxIcon}</div>
+              <div class="item-body">
+                <div class="item-title-row">
+                  <span class="item-label">${item.label}</span>
+                  ${criticalBadge}
+                </div>
+                <div class="item-subline">${item.subline}</div>
+              </div>
+            `;
+
+            // Botón N/A para ítems condicionales
+            if (item.allowNA) {
+              const naBtn = document.createElement("button");
+              naBtn.type = "button";
+              naBtn.className = "na-btn";
+              naBtn.textContent = status === "na" ? "N/A ✓" : "N/A";
+              naBtn.title = "Marcar como No Aplica";
+              naBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                if (state.statuses[item.id] === "na") {
+                  delete state.statuses[item.id];
+                } else {
+                  state.statuses[item.id] = "na";
+                }
+                saveState();
+                updateProgress();
+                renderCategoryPills();
+                renderChecklist();
+              });
+              li.appendChild(naBtn);
+            }
+
+            // Click en toda la fila para marcar/desmarcar
+            li.addEventListener("click", () => {
+              if (state.statuses[item.id] === "checked") {
+                delete state.statuses[item.id];
+              } else {
+                state.statuses[item.id] = "checked";
+              }
+              saveState();
+              updateProgress();
+              renderCategoryPills();
+              renderChecklist();
+            });
+
+            ul.appendChild(li);
+          });
+
+          card.appendChild(ul);
+          checklistContainer.appendChild(card);
+        });
+
+        // Estado vacío cuando se filtra por "Solo pendientes" y no queda nada
+        if (totalRenderedItems === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.innerHTML = `
+            <h3>¡Todo al día en esta vista!</h3>
+            <p>No quedan ítems pendientes ${state.activeCategory !== "Todas" ? "en " + state.activeCategory : "en el checklist"}.</p>
+          `;
+          checklistContainer.appendChild(empty);
+        }
+      }
+
+      /* ========================================================================
+         EVENTOS
+         ======================================================================== */
+      inputBed.addEventListener("input", (e) => {
+        state.bed = e.target.value;
+        saveState();
+      });
+
+      inputInitials.addEventListener("input", (e) => {
+        state.initials = e.target.value;
+        saveState();
+      });
+
+      inputSurgery.addEventListener("input", (e) => {
+        state.surgery = e.target.value;
+        saveState();
+      });
+
+      togglePending.addEventListener("change", (e) => {
+        state.onlyPending = e.target.checked;
+        saveState();
+        renderChecklist();
+      });
+
+      btnTheme.addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        saveState();
+        applyTheme();
+      });
+
+      btnCopy.addEventListener("click", copySummaryToClipboard);
+
+      // Modal Reiniciar
+      function openResetModal() {
+        resetModal.classList.add("open");
+      }
+
+      function closeResetModal() {
+        resetModal.classList.remove("open");
+      }
+
+      btnReset.addEventListener("click", openResetModal);
+      btnCancelReset.addEventListener("click", closeResetModal);
+      resetModal.addEventListener("click", (e) => {
+        if (e.target === resetModal) closeResetModal();
+      });
+
+      btnConfirmReset.addEventListener("click", () => {
+        state.bed = "";
+        state.initials = "";
+        state.surgery = "";
+        state.statuses = {};
+        state.onlyPending = false;
+        state.activeCategory = "Todas";
+
+        inputBed.value = "";
+        inputInitials.value = "";
+        inputSurgery.value = "";
+        togglePending.checked = false;
+
+        saveState();
+        updateProgress();
+        renderCategoryPills();
+        renderChecklist();
+        closeResetModal();
+        showToast("Checklist reiniciado para nuevo paciente");
+      });
+
+      /* ========================================================================
+         INICIALIZACIÓN
+         ======================================================================== */
+      function init() {
+        loadState();
+        applyTheme();
+
+        inputBed.value = state.bed;
+        inputInitials.value = state.initials;
+        inputSurgery.value = state.surgery;
+        togglePending.checked = state.onlyPending;
+
+        updateProgress();
+        renderCategoryPills();
+        renderChecklist();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
